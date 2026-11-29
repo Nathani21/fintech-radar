@@ -12,7 +12,7 @@ It runs itself on GitHub Actions every day at about noon Lagos time. There is no
 
 - **AI sees headlines only.** Gemini ranks the headlines and writes one "why it matters" line for each, told to use only facts in the headline. It never reads the articles, so treat that line as a hint and the headline and link as the source.
 - **If the AI fails, the email still comes.** It falls back to the newest headlines and says so at the bottom.
-- **Job coverage is partial.** Jobs come from companies with a public job-board feed this project can read: Moniepoint (Greenhouse), Kuda, PiggyVest and FairMoney (Workable). Paystack's Greenhouse careers page works but its public API answers 404; OPay, PalmPay, Flutterwave and Interswitch had no public feed when checked; Cowrywise uses Breezy, and Carbon and Raenest use BambooHR, which aren't supported yet.
+- **Job coverage is partial.** Jobs come from companies with a public job-board feed this project can read: Moniepoint (Greenhouse), Kuda, PiggyVest and FairMoney (Workable), Paga and Raenest (BambooHR). Paystack's Greenhouse careers page works but its public API answers 404; OPay, PalmPay, Flutterwave and Interswitch had no public feed when checked; Cowrywise uses Breezy and Bamboo uses Teamtailor, which aren't supported yet.
 - **"Entry level" is a rule of thumb:** a board's own level field when it has one, otherwise no seniority words (senior, lead, head, manager...) in the title.
 - **Only public data leaves your machine.** Headlines go to Gemini's free tier, which Google may use to improve its products. Your email address, app password and API key live in GitHub Secrets or a local `.env` that is never committed.
 
@@ -39,7 +39,7 @@ Job boards ──────┘   (recent, Nigeria,   (falls back to
 | File | What it does |
 |---|---|
 | `radar/news.py` | Google News RSS per company, last 24 hours, duplicate headlines merged |
-| `radar/jobs.py` | Greenhouse and Workable boards; Nigeria, entry level, tech title and age filters |
+| `radar/jobs.py` | Greenhouse, Workable and BambooHR boards; Nigeria, entry level, tech title and age filters |
 | `radar/ai.py` | One Gemini call a day; reply checked strictly; retries |
 | `radar/digest.py` | Builds the email from sections; all outside text is HTML-escaped |
 | `radar/emailer.py` | Gmail over SSL; reads `.env` |

@@ -17,13 +17,16 @@ model = "gemini-3.1-flash-lite"
 max_candidates = 40
 
 [jobs]
-# Public job boards to check. source is "greenhouse" or "workable"; id is the board
-# name in its URL: job-boards.greenhouse.io/<id> or apply.workable.com/<id>.
+# Public job boards to check. source is "greenhouse", "workable" or "bamboohr"; id is the
+# board name in its URL: job-boards.greenhouse.io/<id>, apply.workable.com/<id> or
+# <id>.bamboohr.com/careers.
 boards = [
   { company = "Moniepoint", source = "greenhouse", id = "moniepoint" },
   { company = "Kuda", source = "workable", id = "kuda" },
   { company = "PiggyVest", source = "workable", id = "piggyvest" },
   { company = "FairMoney", source = "workable", id = "fairmoney" },
+  { company = "Paga", source = "bamboohr", id = "paga" },
+  { company = "Raenest", source = "bamboohr", id = "raenest" },
 ]
 # Only jobs first posted within this many days (each job shows up in about this many emails).
 max_age_days = 3
@@ -40,7 +43,7 @@ exclude_titles = [
 # non-tech titles ("Risk Analyst - Android Lending"). "Android Engineer" still
 # matches through "engineer".
 tech_titles = [
-  "engineer", "developer", "software", "programmer",
+  "engineer", "developer", "software", "programmer", "integration",
   "backend", "back-end", "back end", "frontend", "front-end", "front end",
   "fullstack", "full-stack", "full stack", "devops", "sre", "qa", "data scientist",
 ]

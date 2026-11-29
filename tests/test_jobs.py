@@ -7,6 +7,7 @@ import pytest
 from radar.config import JOB_DEFAULTS
 from radar.jobs import (
     board_url,
+    collect_bamboohr,
     collect_jobs,
     days_ago,
     has_word,
@@ -14,6 +15,7 @@ from radar.jobs import (
     is_tech_role,
     job_item,
     nigerian_place,
+    parse_bamboohr_job,
     parse_day,
     parse_greenhouse,
     parse_timestamp,
@@ -28,6 +30,8 @@ GREENHOUSE = (FIXTURES / "greenhouse_moniepoint.json").read_text(encoding="utf-8
 WORKABLE = (FIXTURES / "workable_kuda.json").read_text(encoding="utf-8")
 WORKABLE_EMPTY = (FIXTURES / "workable_piggyvest.json").read_text(encoding="utf-8")
 WORKABLE_FAIRMONEY = (FIXTURES / "workable_fairmoney.json").read_text(encoding="utf-8")
+BAMBOOHR_LIST = (FIXTURES / "bamboohr_paga.json").read_text(encoding="utf-8")
+BAMBOOHR_JOB = (FIXTURES / "bamboohr_paga_441.json").read_text(encoding="utf-8")
 
 NOW = datetime(2026, 11, 21, 12, 0, tzinfo=timezone.utc)
 SETTINGS = {
@@ -358,6 +362,7 @@ TECH_TITLES = JOB_DEFAULTS["tech_titles"]
         ("QA Engineer", True),
         ("DevOps Intern", True),
         ("Data Scientist, Risk", True),
+        ("Technical Integration Intern", True),
         ("Collections Specialist", False),
         ("Payroll Associate", False),
         ("Engineering Relations Partner", False),  # a hiring role, not an engineering one
@@ -387,3 +392,106 @@ def test_select_jobs_tech_only_on_real_fairmoney_board():
     assert [(job["title"], job["location"]) for job in tech_only] == [
         ("Android Engineer", "Lagos, Nigeria"),
     ]
+
+
+# --- BambooHR (Paga's real responses, trimmed)
+
+PAGA = {"company": "Paga", "source": "bamboohr", "id": "paga"}
+REAL_FILTERS = {
+    **FOREVER,
+    "boards": [PAGA],
+    "exclude_titles": JOB_DEFAULTS["exclude_titles"],
+    "tech_titles": TECH_TITLES,
+}
+
+
+def paga_fetch(url, seen=None):
+    """Paga's list and the intern's page; the Database Engineer's page times out."""
+    if seen is not None:
+        seen.append(url)
+    if url == "https://paga.bamboohr.com/careers/list":
+        return BAMBOOHR_LIST
+    if url == "https://paga.bamboohr.com/careers/441/detail":
+        return BAMBOOHR_JOB
+    if url == "https://paga.bamboohr.com/careers/421/detail":
+        raise TimeoutError("timed out")
+    raise AssertionError(f"unexpected URL {url}")
+
+
+def test_bamboohr_board_url():
+    assert board_url(PAGA) == "https://paga.bamboohr.com/careers/list"
+
+
+def test_parse_bamboohr_job_reads_real_page():
+    job = parse_bamboohr_job(json.loads(BAMBOOHR_JOB), "Paga", "paga", "441")
+    assert job == {
+        "key": "bamboohr:paga:441",
+        "title": "Technical Integration Intern",
+        "company": "Paga",
+        "link": "https://paga.bamboohr.com/careers/441",
+        "locations": ["Yaba, Lagos, Nigeria"],
+        "level": "",
+        "posted": parse_day("2026-11-11"),
+    }
+
+
+@pytest.mark.parametrize("data", [{}, [], {"result": {}}, {"result": {"jobOpening": "x"}}])
+def test_parse_bamboohr_job_rejects_wrong_shape(data):
+    with pytest.raises(ValueError, match="jobOpening"):
+        parse_bamboohr_job(data, "Paga", "paga", "441")
+
+
+def test_parse_bamboohr_job_without_date_is_skipped():
+    data = json.loads(BAMBOOHR_JOB)
+    data["result"]["jobOpening"]["datePosted"] = None
+    assert parse_bamboohr_job(data, "Paga", "paga", "441") is None
+
+
+def test_bamboohr_remote_job_and_missing_link():
+    data = json.loads(BAMBOOHR_JOB)
+    opening = data["result"]["jobOpening"]
+    opening.update(locationType="1", jobOpeningShareUrl=None)
+    job = parse_bamboohr_job(data, "Paga", "paga", "441")
+    assert job["locations"] == ["Remote, Yaba, Lagos, Nigeria"]
+    assert job["link"] == "https://paga.bamboohr.com/careers/441"
+
+
+def test_collect_bamboohr_reads_pages_only_for_tech_entry_titles():
+    seen = []
+    jobs, errors = collect_bamboohr(PAGA, REAL_FILTERS, lambda url: paga_fetch(url, seen))
+    # Software Architect and Senior Software Engineer are senior; Sales Executive isn't tech
+    assert seen == [
+        "https://paga.bamboohr.com/careers/list",
+        "https://paga.bamboohr.com/careers/421/detail",
+        "https://paga.bamboohr.com/careers/441/detail",
+    ]
+    assert [job["title"] for job in jobs] == ["Technical Integration Intern"]
+    assert errors == ["Paga jobs: Database Engineer: timed out"]
+
+
+def test_collect_bamboohr_skips_odd_job_ids():
+    data = {"result": [{"id": "../x", "jobOpeningName": "Software Engineer"},
+                       {"id": 7, "jobOpeningName": "Software Engineer"}]}
+    seen = []
+
+    def fetch(url):
+        seen.append(url)
+        return json.dumps(data)
+
+    assert collect_bamboohr(PAGA, REAL_FILTERS, fetch) == ([], [])
+    assert seen == ["https://paga.bamboohr.com/careers/list"]
+
+
+def test_collect_jobs_with_a_bamboohr_board():
+    jobs, errors = collect_jobs(REAL_FILTERS, NOW, fetch=paga_fetch)
+    assert errors == ["Paga jobs: Database Engineer: timed out"]
+    assert [(job["title"], job["location"]) for job in jobs] == [
+        ("Technical Integration Intern", "Yaba, Lagos, Nigeria"),
+    ]
+    assert job_item(jobs[0], NOW)["meta"] == "Paga · Yaba, Lagos, Nigeria · posted 10 days ago"
+
+
+def test_collect_jobs_reports_a_broken_bamboohr_list():
+    jobs, errors = collect_jobs(REAL_FILTERS, NOW, fetch=lambda url: "{}")
+    assert jobs == []
+    assert errors == ["Paga jobs: unexpected response (no 'result' list)"]

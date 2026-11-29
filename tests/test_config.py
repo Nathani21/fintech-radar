@@ -157,7 +157,9 @@ def test_jobs_section_is_optional():
 
 def test_real_config_has_job_boards():
     settings = jobs_settings(load_config(CONFIG_PATH))
-    assert {board["source"] for board in settings["boards"]} <= {"greenhouse", "workable"}
+    assert {board["source"] for board in settings["boards"]} <= {
+        "greenhouse", "workable", "bamboohr",
+    }
 
 
 def test_jobs_defaults_filled_in():

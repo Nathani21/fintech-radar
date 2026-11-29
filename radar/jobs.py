@@ -1,7 +1,7 @@
 """Collect recent entry-level jobs in Nigeria from companies' public job boards.
 
-Supported boards: Greenhouse and Workable. Parsing and filtering are pure functions; only
-fetching uses the network, and `fetch` is swappable so tests stay offline. Field names
+Supported boards: Greenhouse, Workable and BambooHR. Parsing and filtering are pure
+functions; only fetching uses the network, and `fetch` is swappable so tests stay offline. Field names
 come from real responses saved in tests/fixtures/, not just from the docs.
 """
 
@@ -17,7 +17,11 @@ from radar.news import fetch_url
 BOARD_URLS = {
     "greenhouse": "https://boards-api.greenhouse.io/v1/boards/{id}/jobs",
     "workable": "https://apply.workable.com/api/v1/widget/accounts/{id}",
+    "bamboohr": "https://{id}.bamboohr.com/careers/list",
 }
+# BambooHR's list has no posting date, so each job's own page is read for it
+BAMBOOHR_DETAIL = "https://{id}.bamboohr.com/careers/{job}/detail"
+BAMBOOHR_REMOTE = "1"  # locationType: "0" on-site and "2" hybrid at Paga; "1" was every remote role seen
 ENTRY_LEVELS = {"internship", "entry level", "associate"}  # Workable "experience" values
 
 
@@ -127,6 +131,88 @@ def parse_workable(data, company):
 PARSERS = {"greenhouse": parse_greenhouse, "workable": parse_workable}
 
 
+def bamboohr_opening(data):
+    """The jobOpening of a BambooHR job page, or ValueError if it isn't there."""
+    result = data.get("result") if isinstance(data, dict) else None
+    opening = result.get("jobOpening") if isinstance(result, dict) else None
+    if not isinstance(opening, dict):
+        raise ValueError("unexpected response (no 'jobOpening')")
+    return opening
+
+
+def bamboohr_locations(opening):
+    """Readable location for a BambooHR job page, prefixed 'Remote, ' if it is remote."""
+    location = opening.get("location")
+    location = location if isinstance(location, dict) else {}
+    ats = opening.get("atsLocation")
+    ats = ats if isinstance(ats, dict) else {}
+    parts = []
+    for part in (
+        location.get("city") or ats.get("city"),
+        location.get("state") or ats.get("state"),
+        location.get("addressCountry") or ats.get("country"),
+    ):
+        part = clean(part)
+        if part and part not in parts:
+            parts.append(part)
+    if not parts:
+        return []
+    remote = opening.get("locationType") == BAMBOOHR_REMOTE
+    return [("Remote, " if remote else "") + ", ".join(parts)]
+
+
+def parse_bamboohr_job(data, company, board_id, job_id):
+    """One job from a BambooHR job page, or None if it has no title or date."""
+    opening = bamboohr_opening(data)
+    title = clean(opening.get("jobOpeningName"))
+    posted = parse_day(opening.get("datePosted"))
+    if not title or posted is None:
+        return None
+    fallback = f"https://{board_id}.bamboohr.com/careers/{job_id}"
+    return {
+        "key": f"bamboohr:{board_id}:{job_id}",
+        "title": title,
+        "company": company,
+        "link": clean(opening.get("jobOpeningShareUrl")) or fallback,
+        "locations": bamboohr_locations(opening),
+        # Not read from the board: Paga's intern role says "Experienced"
+        "level": "",
+        "posted": posted,
+    }
+
+
+def collect_bamboohr(board, settings, fetch):
+    """Jobs from a BambooHR board, and errors for job pages that couldn't be read.
+
+    The list has titles but no dates, so only titles that pass the entry-level and tech
+    filters get their own page fetched (a few requests a day, not one per job).
+    """
+    jobs, errors = [], []
+    data = json.loads(fetch(board_url(board)))
+    for stub in job_list(data, "result"):
+        title, job_id = clean(stub.get("jobOpeningName")), stub.get("id")
+        if not isinstance(job_id, str) or not job_id.isdigit():
+            continue
+        probe = {"title": title, "level": ""}
+        if not is_entry_level(probe, settings["exclude_titles"]):
+            continue
+        if not title or not is_tech_role(probe, settings["tech_titles"]):
+            continue
+        url = BAMBOOHR_DETAIL.format(id=urllib.parse.quote(board["id"], safe=""), job=job_id)
+        try:
+            job = parse_bamboohr_job(json.loads(fetch(url)), board["company"], board["id"], job_id)
+        except (OSError, ValueError, http.client.HTTPException) as error:
+            errors.append(f"{board['company']} jobs: {title}: {error}")
+            continue
+        if job:
+            jobs.append(job)
+    return jobs, errors
+
+
+# Boards that need more than one request use a collector instead of a parser
+COLLECTORS = {"bamboohr": collect_bamboohr}
+
+
 def has_word(text, words):
     """True if any of `words` appears in `text` as a whole word, ignoring case."""
     return any(
@@ -208,6 +294,11 @@ def collect_jobs(settings, now, fetch=fetch_url):
     jobs, errors = [], []
     for board in settings["boards"]:
         try:
+            if board["source"] in COLLECTORS:
+                found, problems = COLLECTORS[board["source"]](board, settings, fetch)
+                jobs.extend(found)
+                errors.extend(problems)
+                continue
             data = json.loads(fetch(board_url(board)))
             jobs.extend(PARSERS[board["source"]](data, board["company"]))
         except (OSError, ValueError, http.client.HTTPException) as error:
