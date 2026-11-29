@@ -18,7 +18,7 @@ It runs itself on GitHub Actions every day at about noon Lagos time. There is no
 
 ## Features
 
-- **Jobs first:** entry-level roles in Lagos, Abuja/FCT or remote in Nigeria, first posted in the last 3 days, one per role
+- **Jobs first:** entry-level tech roles (engineer, developer, QA, DevOps and similar titles) in Lagos, Abuja/FCT or remote in Nigeria, first posted in the last 3 days, one per role
 - **News:** Google News for 15 Nigerian fintechs, from big players to startups like Bamboo, Risevest and LemFi, from the last 24 hours; duplicates merged; the top 5 chosen and explained by Gemini, favouring startup and product news over government stories; plus a one-line "Today:" summary
 - **Never silently broken:** a feed or board that fails is named in the email footer and the run log; the run turns red (and GitHub emails you) only if the email itself can't be sent
 - **Gemini retries:** busy or network errors are retried after 10s and 30s
@@ -39,7 +39,7 @@ Job boards ──────┘   (recent, Nigeria,   (falls back to
 | File | What it does |
 |---|---|
 | `radar/news.py` | Google News RSS per company, last 24 hours, duplicate headlines merged |
-| `radar/jobs.py` | Greenhouse and Workable boards; Nigeria, entry level and age filters |
+| `radar/jobs.py` | Greenhouse and Workable boards; Nigeria, entry level, tech title and age filters |
 | `radar/ai.py` | One Gemini call a day; reply checked strictly; retries |
 | `radar/digest.py` | Builds the email from sections; all outside text is HTML-escaped |
 | `radar/emailer.py` | Gmail over SSL; reads `.env` |

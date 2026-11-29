@@ -166,6 +166,12 @@ def test_jobs_defaults_filled_in():
     assert settings["max_age_days"] == 3
     assert "Lagos" in settings["places"]
     assert "senior" in settings["exclude_titles"]
+    assert "engineer" in settings["tech_titles"]
+
+
+def test_empty_tech_titles_is_allowed():
+    settings = jobs_settings(parse_config(DIGEST + JOBS + "tech_titles = []\n" + COMPANIES))
+    assert settings["tech_titles"] == []
 
 
 @pytest.mark.parametrize(
@@ -192,6 +198,8 @@ def test_bad_job_boards(jobs_section, message):
         ('places = "Lagos"', "places must be a list of non-empty text"),
         ('places = ["Lagos", ""]', "places must be a list of non-empty text"),
         ("exclude_titles = [1]", "exclude_titles must be a list of non-empty text"),
+        ('tech_titles = "engineer"', "tech_titles must be a list of non-empty text"),
+        ('tech_titles = ["engineer", " "]', "tech_titles must be a list of non-empty text"),
     ],
 )
 def test_bad_job_settings(line, message):

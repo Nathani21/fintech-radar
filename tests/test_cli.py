@@ -242,6 +242,7 @@ def run_with_config(tmp_path, monkeypatch, change):
 def test_jobs_come_first(tmp_path, monkeypatch):
     def last_week(config):
         config["jobs"]["max_age_days"] = 7
+        config["jobs"]["tech_titles"] = []  # the sample boards have no recent tech role
 
     html = run_with_config(tmp_path, monkeypatch, last_week)
     assert "State Inventory Officer (Lagos)" in html
