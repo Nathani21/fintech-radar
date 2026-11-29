@@ -4,12 +4,14 @@ from pathlib import Path
 
 import pytest
 
+from radar.config import JOB_DEFAULTS
 from radar.jobs import (
     board_url,
     collect_jobs,
     days_ago,
     has_word,
     is_entry_level,
+    is_tech_role,
     job_item,
     nigerian_place,
     parse_day,
@@ -25,6 +27,7 @@ FIXTURES = Path(__file__).parent / "fixtures"
 GREENHOUSE = (FIXTURES / "greenhouse_moniepoint.json").read_text(encoding="utf-8")
 WORKABLE = (FIXTURES / "workable_kuda.json").read_text(encoding="utf-8")
 WORKABLE_EMPTY = (FIXTURES / "workable_piggyvest.json").read_text(encoding="utf-8")
+WORKABLE_FAIRMONEY = (FIXTURES / "workable_fairmoney.json").read_text(encoding="utf-8")
 
 NOW = datetime(2026, 11, 21, 12, 0, tzinfo=timezone.utc)
 SETTINGS = {
@@ -36,6 +39,7 @@ SETTINGS = {
     "max_age_days": 7,
     "places": ["Lagos", "Abuja", "FCT", "Remote"],
     "exclude_titles": ["senior", "lead", "head", "manager"],
+    "tech_titles": [],  # off here, to test the other filters; see the tech tests below
 }
 FOREVER = {**SETTINGS, "max_age_days": 100_000}  # ignore age, to test the other filters
 
@@ -339,3 +343,47 @@ def test_parser_surprise_is_reported_not_raised(monkeypatch):
         "PiggyVest jobs: unexpected response (TypeError)",
     ]
     assert jobs and all(job["company"] == "Moniepoint" for job in jobs)
+
+
+TECH_TITLES = JOB_DEFAULTS["tech_titles"]
+
+
+@pytest.mark.parametrize(
+    "title, expected",
+    [
+        ("Android Engineer", True),
+        ("Software Engineering Intern", True),
+        ("Backend Developer (Node.js)", True),
+        ("Front-end Developer", True),
+        ("QA Engineer", True),
+        ("DevOps Intern", True),
+        ("Data Scientist, Risk", True),
+        ("Collections Specialist", False),
+        ("Payroll Associate", False),
+        ("Engineering Relations Partner", False),  # a hiring role, not an engineering one
+        ("Senior Risk Analyst - Android Lending", False),
+        ("Mobile Money Agent", False),
+    ],
+)
+def test_is_tech_role(title, expected):
+    assert is_tech_role({"title": title}, TECH_TITLES) is expected
+
+
+def test_empty_tech_list_keeps_every_role():
+    assert is_tech_role({"title": "Collections Specialist"}, []) is True
+
+
+def test_select_jobs_tech_only_on_real_fairmoney_board():
+    fairmoney = parse_workable(json.loads(WORKABLE_FAIRMONEY), "FairMoney")
+    every_role = select_jobs(fairmoney, FOREVER, NOW)
+    assert [job["title"] for job in every_role] == [
+        "Android Engineer",
+        "Payroll Associate",
+        "Collections Specialist",
+        "Collections Specialist",
+        "Field Recovery Officer",
+    ]
+    tech_only = select_jobs(fairmoney, {**FOREVER, "tech_titles": TECH_TITLES}, NOW)
+    assert [(job["title"], job["location"]) for job in tech_only] == [
+        ("Android Engineer", "Lagos, Nigeria"),
+    ]

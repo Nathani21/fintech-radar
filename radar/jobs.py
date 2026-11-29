@@ -142,6 +142,11 @@ def is_entry_level(job, exclude_titles):
     return not has_word(job["title"], exclude_titles)
 
 
+def is_tech_role(job, tech_titles):
+    """True if the title has one of the tech words. An empty list keeps every role."""
+    return not tech_titles or has_word(job["title"], tech_titles)
+
+
 def nigerian_place(job, places):
     """The first of the job's locations that is in Nigeria and names one of `places`, or None."""
     for location in job["locations"]:
@@ -164,7 +169,7 @@ def posted_label(posted, now):
 
 
 def select_jobs(jobs, settings, now):
-    """Keep recent, entry-level jobs in the configured Nigerian places.
+    """Keep recent, entry-level tech jobs in the configured Nigerian places.
 
     "Recent" means posted at most max_age_days Lagos calendar days ago, the same count the
     "posted N days ago" label shows. One job per role (the same role posted in several
@@ -177,6 +182,8 @@ def select_jobs(jobs, settings, now):
         if job["key"] in seen or place is None or too_old:
             continue
         if not is_entry_level(job, settings["exclude_titles"]):
+            continue
+        if not is_tech_role(job, settings["tech_titles"]):
             continue
         seen.add(job["key"])
         chosen.append({**job, "location": place})

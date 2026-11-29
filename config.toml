@@ -33,6 +33,16 @@ exclude_titles = [
   "senior", "sr", "lead", "head", "principal", "staff", "manager",
   "director", "vp", "vice president", "chief", "architect",
 ]
+# A job only shows if its title has one of these words (whole words, any case).
+# Leave the list empty, tech_titles = [], to show every entry-level role.
+# Words like "android" or "mobile" are left out on purpose: they also appear in
+# non-tech titles ("Risk Analyst - Android Lending"). "Android Engineer" still
+# matches through "engineer".
+tech_titles = [
+  "engineer", "developer", "software", "programmer",
+  "backend", "back-end", "back end", "frontend", "front-end", "front end",
+  "fullstack", "full-stack", "full stack", "devops", "sre", "qa", "data scientist",
+]
 
 # region is one of: nigeria, africa, international
 # search is optional. Without it the news search is the quoted name, e.g. "Paystack".

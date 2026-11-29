@@ -21,6 +21,11 @@ JOB_DEFAULTS = {
         "senior", "sr", "lead", "head", "principal", "staff", "manager",
         "director", "vp", "vice president", "chief", "architect",
     ],
+    "tech_titles": [
+        "engineer", "developer", "software", "programmer",
+        "backend", "back-end", "back end", "frontend", "front-end", "front end",
+        "fullstack", "full-stack", "full stack", "devops", "sre", "qa", "data scientist",
+    ],
 }
 BOARD_ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
@@ -109,7 +114,7 @@ def check_text_list(value, name):
 
 
 def check_jobs(jobs):
-    """Check the optional [jobs] section: boards, max_age_days, places and exclude_titles."""
+    """Check the optional [jobs] section: boards, max_age_days, places and the title lists."""
     if jobs is None:
         return
     if not isinstance(jobs, dict):
@@ -137,6 +142,7 @@ def check_jobs(jobs):
         raise ValueError("[jobs] max_age_days must be a whole number from 1 to 30.")
     check_text_list(jobs.get("places", JOB_DEFAULTS["places"]), "places")
     check_text_list(jobs.get("exclude_titles", JOB_DEFAULTS["exclude_titles"]), "exclude_titles")
+    check_text_list(jobs.get("tech_titles", JOB_DEFAULTS["tech_titles"]), "tech_titles")
 
 
 def jobs_settings(config):
