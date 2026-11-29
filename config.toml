@@ -23,6 +23,7 @@ boards = [
   { company = "Moniepoint", source = "greenhouse", id = "moniepoint" },
   { company = "Kuda", source = "workable", id = "kuda" },
   { company = "PiggyVest", source = "workable", id = "piggyvest" },
+  { company = "FairMoney", source = "workable", id = "fairmoney" },
 ]
 # Only jobs first posted within this many days (each job shows up in about this many emails).
 max_age_days = 3
