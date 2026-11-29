@@ -13,7 +13,7 @@ MAX_LIMIT = 10
 REGIONS = ("nigeria", "africa", "international")
 AI_DEFAULTS = {"model": "gemini-3.1-flash-lite", "max_candidates": 40}
 MAX_CANDIDATES = 100
-JOB_SOURCES = ("greenhouse", "workable")
+JOB_SOURCES = ("greenhouse", "workable", "bamboohr")
 JOB_DEFAULTS = {
     "max_age_days": 3,
     "places": ["Lagos", "Abuja", "FCT", "Remote"],
@@ -22,7 +22,7 @@ JOB_DEFAULTS = {
         "director", "vp", "vice president", "chief", "architect",
     ],
     "tech_titles": [
-        "engineer", "developer", "software", "programmer",
+        "engineer", "developer", "software", "programmer", "integration",
         "backend", "back-end", "back end", "frontend", "front-end", "front end",
         "fullstack", "full-stack", "full stack", "devops", "sre", "qa", "data scientist",
     ],

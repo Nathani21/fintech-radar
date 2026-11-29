@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "totalCount": 5
+  },
+  "result": [
+    {
+      "id": "380",
+      "jobOpeningName": "Software Architect",
+      "departmentId": "18445",
+      "departmentLabel": "Product Development",
+      "employmentStatusLabel": "Full-Time",
+      "employmentType": null,
+      "location": {
+        "city": "Yaba",
+        "state": "Lagos"
+      },
+      "atsLocation": {
+        "country": null,
+        "state": null,
+        "province": null,
+        "city": null
+      },
+      "isRemote": null,
+      "locationType": "2"
+    },
+    {
+      "id": "406",
+      "jobOpeningName": "Senior Software Engineer",
+      "departmentId": "18445",
+      "departmentLabel": "Product Development",
+      "employmentStatusLabel": "Full-Time",
+      "employmentType": null,
+      "location": {
+        "city": "Yaba",
+        "state": "Lagos"
+      },
+      "atsLocation": {
+        "country": null,
+        "state": null,
+        "province": null,
+        "city": null
+      },
+      "isRemote": null,
+      "locationType": "2"
+    },
+    {
+      "id": "421",
+      "jobOpeningName": "Database Engineer",
+      "departmentId": "18445",
+      "departmentLabel": "Product Development",
+      "employmentStatusLabel": "Full-Time",
+      "employmentType": null,
+      "location": {
+        "city": "Yaba",
+        "state": "Lagos"
+      },
+      "atsLocation": {
+        "country": null,
+        "state": null,
+        "province": null,
+        "city": null
+      },
+      "isRemote": null,
+      "locationType": "2"
+    },
+    {
+      "id": "427",
+      "jobOpeningName": "Sales Executive",
+      "departmentId": "18771",
+      "departmentLabel": "Doroki",
+      "employmentStatusLabel": "Full-Time",
+      "employmentType": null,
+      "location": {
+        "city": "Yaba",
+        "state": "Lagos"
+      },
+      "atsLocation": {
+        "country": null,
+        "state": null,
+        "province": null,
+        "city": null
+      },
+      "isRemote": null,
+      "locationType": "0"
+    },
+    {
+      "id": "441",
+      "jobOpeningName": "Technical Integration Intern",
+      "departmentId": "19100",
+      "departmentLabel": "Paga Engine",
+      "employmentStatusLabel": "Full-Time",
+      "employmentType": null,
+      "location": {
+        "city": "Yaba",
+        "state": "Lagos"
+      },
+      "atsLocation": {
+        "country": null,
+        "state": null,
+        "province": null,
+        "city": null
+      },
+      "isRemote": null,
+      "locationType": "2"
+    }
+  ]
+}

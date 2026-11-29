@@ -1,0 +1,34 @@
+{
+  "meta": {},
+  "result": {
+    "jobOpening": {
+      "jobOpeningShareUrl": "https://paga.bamboohr.com/careers/441",
+      "jobOpeningName": "Technical Integration Intern",
+      "jobOpeningStatus": "Open",
+      "jobCategoryId": null,
+      "departmentId": "19100",
+      "departmentLabel": "Paga Engine",
+      "employmentStatusLabel": "Full-Time",
+      "employmentType": null,
+      "location": {
+        "city": "Yaba",
+        "state": "Lagos",
+        "postalCode": "10001",
+        "addressCountry": "Nigeria"
+      },
+      "atsLocation": {
+        "country": null,
+        "countryId": null,
+        "state": null,
+        "city": null
+      },
+      "description": "<p>(trimmed)</p>",
+      "compensation": null,
+      "datePosted": "2026-11-11",
+      "minimumExperience": "Experienced",
+      "locationType": "2",
+      "seekPromoted": false,
+      "aiProcessingDisclosureEnabled": false
+    }
+  }
+}
