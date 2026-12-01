@@ -2,9 +2,10 @@ name: Daily digest
 
 on:
   schedule:
-    # Cron uses UTC. 10:40 UTC is 11:40 in Lagos; GitHub often starts scheduled runs late,
-    # so this aims for the email to land around noon.
-    - cron: "40 10 * * *"
+    # Cron uses UTC. 00:17 UTC is 01:17 in Lagos. GitHub's free scheduled runs often start
+    # hours late (8 to 11 hours in late Nov 2026), so starting this early still gets the
+    # email in by about noon. Minute 17 avoids the busy top of the hour.
+    - cron: "17 0 * * *"
   workflow_dispatch: # adds a "Run workflow" button on the Actions tab
 
 permissions:
