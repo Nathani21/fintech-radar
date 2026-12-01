@@ -4,7 +4,7 @@
 
 A daily email for an aspiring fintech engineer in Nigeria: new entry-level jobs and the day's most useful fintech news, ranked by AI, in a two-minute read.
 
-It runs itself on GitHub Actions every day at about noon Lagos time. There is no server, no website and no database.
+It runs itself on GitHub Actions every day, scheduled for 01:17 Lagos time so it arrives by about noon even when GitHub starts it hours late. There is no server, no website and no database.
 
 ![The daily email](screenshot.png)
 
